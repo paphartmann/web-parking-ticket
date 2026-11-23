@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
+<link rel="stylesheet" href="./style.css">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -90,6 +91,7 @@
           <input id="daily-revenue-period" type="date" required />
           <button type="submit">Consultar receita diária</button>
         </form>
+        <p id="daily-revenue-result" aria-live="polite"></p>
         <form id="courtesy-form">
           <label for="courtesy-period">Cortesias do mês</label>
           <input id="courtesy-period" type="month" required />

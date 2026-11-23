@@ -1,0 +1,136 @@
+ * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #203347;
+    background: #f3f5f7;
+  }
+
+  nav {
+    display: flex;
+    gap: 8px;
+    padding: 14px 5%;
+    background: #17334c;
+  }
+
+  nav a {
+    padding: 8px 16px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+  }
+
+  nav a[aria-current="page"] {
+    background: #ffd166;
+    color: #17334c;
+    font-weight: 700;
+  }
+
+  main {
+    width: min(92%, 1050px);
+    margin: 32px auto;
+  }
+
+  h1, h2, h3 {
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  [data-page] > section {
+    padding: 24px;
+    background: white;
+    border: 1px solid #d8e0e6;
+    border-radius: 10px;
+  }
+
+  #page-operacao:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  section[aria-labelledby="tickets-heading"] {
+    grid-column: 1 / -1;
+    overflow-x: auto;
+  }
+
+  form {
+    display: grid;
+    gap: 8px;
+    max-width: 520px;
+    margin-bottom: 18px;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input, button {
+    padding: 11px 14px;
+    font: inherit;
+    border-radius: 6px;
+  }
+
+  input {
+    width: 100%;
+    border: 1px solid #93a4b2;
+  }
+
+  button {
+    width: fit-content;
+    border: 0;
+    background: #204765;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #issue-ticket {
+    background: #ffd166;
+    color: #17334c;
+  }
+
+  #ticket-result {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 2px dashed #a7b5c0;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid #d8e0e6;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    background: #edf2f5;
+  }
+
+  [role="alert"], [data-authorized="false"] {
+    color: #a12727;
+  }
+
+  [data-authorized="true"] {
+    color: #176539;
+  }
+
+  @media (max-width: 700px) {
+    #page-operacao:not([hidden]) {
+      grid-template-columns: 1fr;
+    }
+  }

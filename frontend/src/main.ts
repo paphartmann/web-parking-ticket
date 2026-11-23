@@ -140,10 +140,28 @@ document.querySelector<HTMLFormElement>("#revenue-form")!.addEventListener("subm
   catch (cause) { managementView.showError(cause instanceof Error ? cause.message : "Ocorreu um erro inesperado."); }
 });
 
-document.querySelector<HTMLFormElement>("#daily-revenue-form")!.addEventListener("submit", async (event) => {
+const dailyRevenueForm = document.querySelector<HTMLFormElement>("#daily-revenue-form")!;
+const dailyRevenueDate = document.querySelector<HTMLInputElement>("#daily-revenue-period")!;
+const dailyRevenueResult = document.querySelector<HTMLElement>("#daily-revenue-result")!;
+
+dailyRevenueForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  try { managementView.showRevenueReport(await management.loadDailyRevenue(document.querySelector<HTMLInputElement>("#daily-revenue-period")!.value)); }
-  catch (cause) { managementView.showError(cause instanceof Error ? cause.message : "Ocorreu um erro inesperado."); }
+
+  const date = dailyRevenueDate.value;
+  dailyRevenueResult.textContent = "Consultando…";
+
+  try {
+    const report = await management.loadDailyRevenue(date);
+    const [year, month, day] = date.split("-");
+    const total = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(Number(report.totalReceived));
+
+    dailyRevenueResult.textContent = `Receita de ${day}/${month}/${year}: ${total}`;
+  } catch {
+    dailyRevenueResult.textContent = "Não foi possível consultar a receita do dia.";
+  }
 });
 
 document.querySelector<HTMLFormElement>("#yearly-revenue-form")!.addEventListener("submit", async (event) => {
