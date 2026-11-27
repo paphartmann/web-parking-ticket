@@ -1,16 +1,32 @@
-import type { CourtesyReport, RevenueReport } from "../models/reports";
-
 export class ManagementView {
-  showRevenueReport(report: RevenueReport): void {
-    const target = document.querySelector<HTMLElement>("#revenue-result");
-    if (target) target.textContent = `Período: ${new Date(report.start).toLocaleDateString("pt-BR")} a ${new Date(report.end).toLocaleDateString("pt-BR")} · Total recebido: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(report.totalReceived))}`;
+  private currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+  revenue(amount: string): string {
+    return "Total recebido: " + this.currency.format(Number(amount));
   }
 
-  showCourtesyReport(report: CourtesyReport): void {
-    const target = document.querySelector<HTMLElement>("#courtesy-result");
-    if (target) target.textContent = `Período: ${new Date(report.start).toLocaleDateString("pt-BR")} a ${new Date(report.end).toLocaleDateString("pt-BR")} · Tickets de cortesia: ${report.ticketCount}`;
+  courtesy(count: number): string {
+    return "Tickets de cortesia: " + count;
   }
 
-  showError(message: string): void { const target = document.querySelector<HTMLElement>("#management-error"); if (target) target.textContent = message; }
+  bind(name: string, load: (period: string) => Promise<string>): void {
+    const form = document.querySelector<HTMLFormElement>("#" + name + "-form")!;
+    const input = document.querySelector<HTMLInputElement>("#" + name + "-period")!;
+    const result = document.querySelector<HTMLElement>("#" + name + "-result")!;
+    let latestRequest = 0;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const request = ++latestRequest;
+      const period = input.value;
+      const label = period.split("-").reverse().join("/");
+      result.textContent = "Consultando…";
+      try {
+        const summary = await load(period);
+        if (request === latestRequest) result.textContent = label + " · " + summary;
+      } catch {
+        if (request === latestRequest) result.textContent = "Não foi possível consultar o período " + label + ".";
+      }
+    });
+  }
 }
-

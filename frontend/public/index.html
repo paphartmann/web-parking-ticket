@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR">
-<link rel="stylesheet" href="./style.css">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Parking Control</title>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <nav aria-label="Interfaces">
@@ -31,7 +31,6 @@
           <p>QR do ticket (UUID):</p>
           <canvas id="ticket-qr" role="img" aria-label="QR code com o UUID do ticket"></canvas>
         </section>
-      </section>
       <section aria-labelledby="exit-heading">
         <h2 id="exit-heading">Validar saída</h2>
         <form id="exit-form">
@@ -70,7 +69,6 @@
         </form>
         <p id="payment-result" aria-live="polite"></p>
       </section>
-      </section>
       </div>
       <div id="page-gestao" data-page="gestao" hidden>
       <section aria-labelledby="management-heading">
@@ -86,6 +84,7 @@
           <input id="yearly-revenue-period" type="number" min="2000" max="2100" step="1" required />
           <button type="submit">Consultar receita anual</button>
         </form>
+        <p id="yearly-revenue-result" aria-live="polite"></p>
         <form id="daily-revenue-form">
           <label for="daily-revenue-period">Receita do dia</label>
           <input id="daily-revenue-period" type="date" required />
@@ -103,12 +102,13 @@
           <input id="yearly-courtesy-period" type="number" min="2000" max="2100" step="1" required />
           <button type="submit">Consultar cortesias anuais</button>
         </form>
+        <p id="yearly-courtesy-result" aria-live="polite"></p>
         <form id="daily-courtesy-form">
           <label for="daily-courtesy-period">Cortesias do dia</label>
           <input id="daily-courtesy-period" type="date" required />
           <button type="submit">Consultar cortesias diárias</button>
         </form>
-        <p id="management-error" role="alert"></p>
+        <p id="daily-courtesy-result" aria-live="polite"></p>
       </section>
       </div>
     </main>

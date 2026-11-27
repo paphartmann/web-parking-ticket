@@ -10,7 +10,7 @@ const api = new ParkingApi();
 const cashier = new CashierController(api);
 const cashierView = new CashierView();
 const management = new ManagementController(new ManagementApi());
-const managementView = new ManagementView();
+
 
 const showPage = () => {
   const requestedPage = window.location.hash.slice(1);
@@ -133,62 +133,24 @@ document.querySelector<HTMLFormElement>("#payment-form")!.addEventListener("subm
   }
 });
 
-document.querySelector<HTMLFormElement>("#revenue-form")!.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const [year, month] = document.querySelector<HTMLInputElement>("#revenue-period")!.value.split("-").map(Number);
-  try { managementView.showRevenueReport(await management.loadMonthlyRevenue(year, month)); }
-  catch (cause) { managementView.showError(cause instanceof Error ? cause.message : "Ocorreu um erro inesperado."); }
+const reports = new ManagementView();
+
+reports.bind("revenue", async (period) => {
+  const [year, month] = period.split("-").map(Number);
+  return reports.revenue((await management.loadMonthlyRevenue(year, month)).totalReceived);
 });
+reports.bind("yearly-revenue", async (period) =>
+  reports.revenue((await management.loadYearlyRevenue(Number(period))).totalReceived));
+reports.bind("daily-revenue", async (period) =>
+  reports.revenue((await management.loadDailyRevenue(period)).totalReceived));
 
-const dailyRevenueForm = document.querySelector<HTMLFormElement>("#daily-revenue-form")!;
-const dailyRevenueDate = document.querySelector<HTMLInputElement>("#daily-revenue-period")!;
-const dailyRevenueResult = document.querySelector<HTMLElement>("#daily-revenue-result")!;
-
-dailyRevenueForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const date = dailyRevenueDate.value;
-  dailyRevenueResult.textContent = "Consultando…";
-
-  try {
-    const report = await management.loadDailyRevenue(date);
-    const [year, month, day] = date.split("-");
-    const total = new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(Number(report.totalReceived));
-
-    dailyRevenueResult.textContent = `Receita de ${day}/${month}/${year}: ${total}`;
-  } catch {
-    dailyRevenueResult.textContent = "Não foi possível consultar a receita do dia.";
-  }
+reports.bind("courtesy", async (period) => {
+  const [year, month] = period.split("-").map(Number);
+  return reports.courtesy((await management.loadMonthlyCourtesyCount(year, month)).ticketCount);
 });
-
-document.querySelector<HTMLFormElement>("#yearly-revenue-form")!.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const year = Number(document.querySelector<HTMLInputElement>("#yearly-revenue-period")!.value);
-  try { managementView.showRevenueReport(await management.loadYearlyRevenue(year)); }
-  catch (cause) { managementView.showError(cause instanceof Error ? cause.message : "Ocorreu um erro inesperado."); }
-});
-
-document.querySelector<HTMLFormElement>("#courtesy-form")!.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const [year, month] = document.querySelector<HTMLInputElement>("#courtesy-period")!.value.split("-").map(Number);
-  try { managementView.showCourtesyReport(await management.loadMonthlyCourtesyCount(year, month)); }
-  catch (cause) { managementView.showError(cause instanceof Error ? cause.message : "Ocorreu um erro inesperado."); }
-});
-
-document.querySelector<HTMLFormElement>("#daily-courtesy-form")!.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  try { managementView.showCourtesyReport(await management.loadDailyCourtesyCount(document.querySelector<HTMLInputElement>("#daily-courtesy-period")!.value)); }
-  catch (cause) { managementView.showError(cause instanceof Error ? cause.message : "Ocorreu um erro inesperado."); }
-});
-
-document.querySelector<HTMLFormElement>("#yearly-courtesy-form")!.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const year = Number(document.querySelector<HTMLInputElement>("#yearly-courtesy-period")!.value);
-  try { managementView.showCourtesyReport(await management.loadYearlyCourtesyCount(year)); }
-  catch (cause) { managementView.showError(cause instanceof Error ? cause.message : "Ocorreu um erro inesperado."); }
-});
+reports.bind("yearly-courtesy", async (period) =>
+  reports.courtesy((await management.loadYearlyCourtesyCount(Number(period))).ticketCount));
+reports.bind("daily-courtesy", async (period) =>
+  reports.courtesy((await management.loadDailyCourtesyCount(period)).ticketCount));
 
 void renderTickets();
