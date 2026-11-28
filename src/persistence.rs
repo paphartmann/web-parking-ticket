@@ -105,13 +105,21 @@ impl Repositories {
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> Result<usize, DbErr> {
-        Ok(parking_ticket::Entity::find()
+        let tickets = parking_ticket::Entity::find()
             .filter(parking_ticket::Column::EnteredAt.gte(start))
             .filter(parking_ticket::Column::EnteredAt.lt(end))
-            .filter(parking_ticket::Column::Status.eq("courtesy"))
+            .find_with_related(payment::Entity)
             .all(&self.db)
-            .await?
-            .len())
+            .await?;
+
+        Ok(tickets
+            .into_iter()
+            .filter(|(ticket, payments)| {
+                ticket.status == "courtesy"
+                    || (ticket.status == "released"
+                        && payments.iter().any(|payment| payment.amount.is_zero()))
+            })
+            .count())
     }
 
     pub async fn find_active_ticket_by_plate(
