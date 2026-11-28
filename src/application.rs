@@ -73,7 +73,8 @@ impl Application {
             .find_ticket_by_code(&request.ticket_code)
             .await?
             .ok_or(DomainError::TicketNotFound)?;
-        let courtesy = ticket.is_within_courtesy_period(request.calculated_at);
+        let courtesy = ticket.is_within_courtesy_period(request.calculated_at)
+            || ticket.status == TicketStatus::Courtesy;
         Ok(ChargeQuote {
             ticket_id: ticket.id,
             amount: if courtesy {
@@ -165,7 +166,9 @@ impl Application {
             return Err(DomainError::TicketNotEligibleForExit);
         }
 
-        let expected = if ticket.is_within_courtesy_period(request.paid_at) {
+        let expected = if ticket.is_within_courtesy_period(request.paid_at)
+            || ticket.status == TicketStatus::Courtesy
+        {
             Decimal::ZERO
         } else {
             ticket.calculate_charge(request.paid_at)
